@@ -1,6 +1,7 @@
 import unittest
 
 from fl_healthcharts_methodology.parser import parse_profile_table
+from fl_healthcharts_methodology.validation import compare_simple_average
 
 
 class ParserTest(unittest.TestCase):
@@ -24,6 +25,20 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(rows["Deaths From Suicide"].measure, "Per 100,000 population")
         self.assertEqual(rows["Deaths From Suicide"].county_rate, "13.9")
         self.assertEqual(rows["Deaths From Suicide"].state_rate, "13.8")
+
+
+class AverageValidationTest(unittest.TestCase):
+    def test_compare_simple_average_flags_match(self):
+        check = compare_simple_average(["10%", "20%", "30%"], "20%")
+
+        self.assertEqual(check.result, "MATCH")
+        self.assertEqual(check.county_average, 20.0)
+
+    def test_compare_simple_average_flags_difference(self):
+        check = compare_simple_average(["17.5%", "20.5%", "22.7%"], "17.7%")
+
+        self.assertEqual(check.result, "DIFF")
+        self.assertGreater(check.difference, 0)
 
 
 if __name__ == "__main__":

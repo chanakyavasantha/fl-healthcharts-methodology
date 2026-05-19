@@ -11,6 +11,7 @@ from openpyxl.utils import get_column_letter
 from .config import COUNTIES, INDICATORS, County, Indicator
 from .fetch import fetch_to_directory
 from .parser import SourceRow, parse_profile_table
+from .validation import compare_simple_average
 
 
 def style_sheet(ws, freeze_cell: str | None = "F2") -> None:
@@ -54,6 +55,18 @@ def build_workbook(
     crosswalk = wb.create_sheet("Indicator Crosswalk")
     crosswalk.append(["Workbook Indicator", "FL Health CHARTS Source Indicator"])
 
+    average_check = wb.create_sheet("Average Check")
+    average_check.append([
+        "Indicator",
+        "Units",
+        "County Count",
+        "Selected County Simple Average",
+        "Florida State Rate",
+        "Difference",
+        "Result",
+        "Method Note",
+    ])
+
     for indicator in indicators:
         output_row = [
             indicator.initiative,
@@ -63,6 +76,7 @@ def build_workbook(
             indicator.florida_state_rate,
         ]
         crosswalk.append([indicator.label, indicator.source_label])
+        county_values: list[str] = []
         for county in counties:
             source_row = county_rows[county.name].get(indicator.source_label)
             if source_row is None:
@@ -70,6 +84,7 @@ def build_workbook(
                 qa.append([county.name, indicator.label, indicator.source_label, "", "", "NOT FOUND", "", "NOT FOUND"])
                 continue
             output_row.append(source_row.county_rate)
+            county_values.append(source_row.county_rate)
             state_check = "OK" if source_row.state_rate == indicator.florida_state_rate else f"Expected {indicator.florida_state_rate}"
             qa.append([
                 county.name,
@@ -82,6 +97,17 @@ def build_workbook(
                 state_check,
             ])
         filled.append(output_row)
+        check = compare_simple_average(county_values, indicator.florida_state_rate)
+        average_check.append([
+            indicator.label,
+            indicator.units,
+            len(county_values),
+            check.county_average,
+            check.florida_state_rate,
+            check.difference,
+            check.result,
+            "Diagnostic only: Florida state rate is statewide source value, not the unweighted average of selected counties.",
+        ])
 
     style_sheet(filled, "F2")
     set_widths(filled, [16, 44, 20, 36, 16] + [13] * len(counties))
@@ -93,6 +119,12 @@ def build_workbook(
 
     style_sheet(crosswalk, "A2")
     set_widths(crosswalk, [48, 86])
+
+    style_sheet(average_check, "A2")
+    set_widths(average_check, [48, 20, 14, 24, 18, 14, 12, 90])
+    for row in average_check.iter_rows(min_row=2, min_col=4, max_col=6):
+        for cell in row:
+            cell.number_format = "0.0"
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
@@ -106,4 +138,3 @@ def build_from_public_profiles(output_path: Path, raw_dir: Path, year: int = 202
         for county_name, path in files.items()
     }
     return build_workbook(county_rows, output_path)
-

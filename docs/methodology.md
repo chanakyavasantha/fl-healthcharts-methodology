@@ -55,3 +55,11 @@ For every county and indicator, the workbook records:
 If the state value changes on FL Health CHARTS, the QA sheet will show the
 difference instead of silently accepting it.
 
+## Average Check Rule
+
+The workbook also calculates the simple average of the selected county values
+for each indicator row and compares it with the configured Florida state rate.
+
+This is a diagnostic check, not a reconciliation rule. The Florida state rate is
+the statewide value reported by FL Health CHARTS. It is not expected to equal an
+unweighted average of a selected subset of counties.

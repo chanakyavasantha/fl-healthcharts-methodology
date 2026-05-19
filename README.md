@@ -43,6 +43,8 @@ The workbook contains:
   status.
 - `Indicator Crosswalk`: local indicator labels mapped to official FL Health
   CHARTS labels.
+- `Average Check`: diagnostic comparison between the selected-county simple
+  average and the Florida state-rate column.
 
 ## Quick Start
 
@@ -67,7 +69,12 @@ parses the Health Status Summary table, and writes an Excel workbook.
 4. Match each desired planning indicator to its official source indicator label.
 5. Extract the `County` and `State` values from the matched row.
 6. Reconcile the source `State` value against the expected Florida state rate.
-7. Write the filled workbook and QA documentation.
+7. Calculate a selected-county simple average for each row as a diagnostic.
+8. Write the filled workbook and QA documentation.
+
+The average check is intentionally diagnostic. The Florida state rate is a
+statewide source value, not the unweighted average of the selected counties, so
+differences can be valid and expected.
 
 ## Data Scope
 
@@ -86,4 +93,3 @@ The default indicator set is defined in
   CHARTS as the underlying data source when publishing derived outputs.
 - If the source site changes labels or table markup, update the indicator
   crosswalk and parser tests together.
-
