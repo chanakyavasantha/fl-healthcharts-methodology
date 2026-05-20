@@ -132,7 +132,7 @@ def build_workbook(
     return output_path
 
 
-def build_from_public_profiles(output_path: Path, raw_dir: Path, year: int = 2021) -> Path:
+def build_from_public_profiles(output_path: Path, raw_dir: Path, year: Optional[int] = None) -> Path:
     files = fetch_to_directory(COUNTIES, raw_dir, year=year)
     county_rows = {
         county_name: parse_profile_table(path.read_text(encoding="utf-8", errors="replace"))

@@ -3,6 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
+
+
+FALLBACK_PROFILE_YEAR = 2024
+PROFILE_YEAR_ENV_VAR = "FL_HEALTHCHARTS_PROFILE_YEAR"
+
+
+def get_default_profile_year() -> int:
+    raw_year = os.environ.get(PROFILE_YEAR_ENV_VAR)
+    if raw_year is None:
+        return FALLBACK_PROFILE_YEAR
+    try:
+        return int(raw_year)
+    except ValueError as exc:
+        raise ValueError(f"{PROFILE_YEAR_ENV_VAR} must be an integer year.") from exc
 
 
 @dataclass(frozen=True)
@@ -59,4 +74,3 @@ INDICATORS: tuple[Indicator, ...] = (
     Indicator("Cross-cutting", "Licensed FL Family Practice Physicians", "Per 100,000", "Spoke clinical capacity baseline", "18.8", "Licensed Florida Family Practice Physicians"),
     Indicator("Cross-cutting", "Hospital Beds", "Per 100,000", "Acute care capacity", "311.6", "Hospital Beds"),
 )
-

@@ -60,10 +60,23 @@ python -m fl_healthcharts_methodology build --output outputs/initiative_indicato
 The command fetches the public county summary pages for the configured counties,
 parses the Health Status Summary table, and writes an Excel workbook.
 
+To select a different profile year for a single run, pass `--year`:
+
+```bash
+python -m fl_healthcharts_methodology build --year 2021 --output outputs/initiative_indicator_county_rates.xlsx
+```
+
+To change the default profile year for the shell session, set:
+
+```bash
+export FL_HEALTHCHARTS_PROFILE_YEAR=2021
+```
+
 ## Methodology
 
-1. Select the county profile year. The default is `2021`, which corresponds to
-   many `2019-21` three-year rates in the report.
+1. Select the county profile year. The default is `2024`, unless
+   `FL_HEALTHCHARTS_PROFILE_YEAR` is set. Pass `--year` to override it for a
+   single run.
 2. Fetch one County Health Status Summary profile per county.
 3. Parse the `dtHealthStatusSummary` table.
 4. Match each desired planning indicator to its official source indicator label.

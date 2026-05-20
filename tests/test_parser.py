@@ -1,5 +1,7 @@
 import unittest
+from unittest.mock import patch
 
+from fl_healthcharts_methodology.fetch import build_report_url
 from fl_healthcharts_methodology.parser import parse_profile_table
 from fl_healthcharts_methodology.validation import compare_simple_average
 
@@ -39,6 +41,21 @@ class AverageValidationTest(unittest.TestCase):
 
         self.assertEqual(check.result, "DIFF")
         self.assertGreater(check.difference, 0)
+
+
+class FetchConfigurationTest(unittest.TestCase):
+    def test_build_report_url_uses_configured_default_year(self):
+        with patch.dict("os.environ", {"FL_HEALTHCHARTS_PROFILE_YEAR": "2022"}):
+            url = build_report_url(2)
+
+        self.assertIn("ddlCounty=2", url)
+        self.assertIn("ddlYear=2022", url)
+
+    def test_build_report_url_prefers_explicit_year(self):
+        with patch.dict("os.environ", {"FL_HEALTHCHARTS_PROFILE_YEAR": "2022"}):
+            url = build_report_url(2, year=2021)
+
+        self.assertIn("ddlYear=2021", url)
 
 
 if __name__ == "__main__":
