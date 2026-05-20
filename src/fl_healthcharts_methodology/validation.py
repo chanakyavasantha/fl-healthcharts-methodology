@@ -4,17 +4,18 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass(frozen=True)
 class AverageCheck:
-    county_average: float | None
-    florida_state_rate: float | None
-    difference: float | None
+    county_average: Optional[float]
+    florida_state_rate: Optional[float]
+    difference: Optional[float]
     result: str
 
 
-def parse_number(value: str) -> float | None:
+def parse_number(value: str) -> Optional[float]:
     cleaned = re.sub(r"[$,%\s]", "", value)
     cleaned = cleaned.replace(",", "")
     if not cleaned:
@@ -35,4 +36,3 @@ def compare_simple_average(county_values: list[str], florida_state_rate: str, to
     difference = average - state
     result = "MATCH" if abs(difference) <= tolerance else "DIFF"
     return AverageCheck(average, state, difference, result)
-

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Optional
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -14,7 +15,7 @@ from .parser import SourceRow, parse_profile_table
 from .validation import compare_simple_average
 
 
-def style_sheet(ws, freeze_cell: str | None = "F2") -> None:
+def style_sheet(ws, freeze_cell: Optional[str] = "F2") -> None:
     header_fill = PatternFill("solid", fgColor="1F4E78")
     header_font = Font(color="FFFFFF", bold=True)
     thin = Side(style="thin", color="D9E2F3")

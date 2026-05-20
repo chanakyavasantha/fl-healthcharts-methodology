@@ -7,4 +7,5 @@ outputs/
 data/raw/
 *.html
 *.xlsx
-
+venv/
+*.egg-info/
